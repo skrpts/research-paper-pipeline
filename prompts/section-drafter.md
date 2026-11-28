@@ -22,8 +22,6 @@ connections:
     type: derived_from
   - target: literature-integration
     type: derived_from
-  - target: paper-polisher
-    type: uses
   - target: research-paper-template
     type: uses
 metadata:

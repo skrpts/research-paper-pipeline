@@ -1,5 +1,25 @@
 # Release Notes
 
+## v1.1.31
+GH#1335 — run Stage 1, and stop promising a stage that does not exist.
+
+STAGE 1 NOW RUNS. `topic-narrowing-prompt` was documented as "Stage 1: Topic Refinement" — "the pipeline begins by taking the student's initial topic idea and systematically narrowing it" — and invoked by nothing. It now runs first, on a backing skill named from the stage itself (`topic-refinement`); a skill resolves to exactly one prompt per workflow, so none of the three existing skills could host it.
+
+AND THE NARROWED QUESTION IS NOW USED. Both downstream prompts took the BROAD subject area straight from the user, under the heading "Research focus" — the role a narrowed question fills. `thesis-statement-crafter` and `literature-map-builder` now declare a required `research_question` slot bound to Stage 1, and their broad-area input is gone: the user supplies it to Stage 1, which is where it belongs. The pipeline was already grading itself on this — its own quality gates say "After Stage 1: Research question must pass the specificity test", and the thesis prompt tests for specificity in step 2 — while building on the unnarrowed topic.
+
+STAGE 5 NOW DESCRIBES WHAT RUNS. The prose named `paper-polisher` and claimed citation accuracy and argument coherence. That prompt was never invoked, while `language-polish` ran undocumented and did the language work. Stage 5 now documents `polish-language`, states plainly what it does NOT do, and the Stage 5 quality gate no longer promises a holistic checklist nothing applies. The `paper-polisher` node is removed; its path, blob and last SHA are recorded on GH#1405, which carries the question of whether a distinct review stage should exist. A stage shaped by a surviving artefact is a stage shaped by an accident.
+
+A LEADING INSERTION IS NEVER LOCAL — worth having in writing, because this package demonstrated it twice in one change. The step that was first has properties that only held because it was first:
+
+  1. `literature-map-builder` referenced no upstream output. Correct as step 1; a warning as step 2, the moment Stage 1 went in ahead of it.
+  2. In the sibling `stakeholder-update-pipeline`, `executive-summary-writer` read `{{steps.previous.output}}`, which was harmless with no predecessor and silently repointed to an arbitrary parallel sibling once a stage was inserted ahead of it.
+
+Anyone adding a Stage 0 to any pipeline should check what the former first step assumed.
+
+KNOWN REMAINING POSITIONAL REFERENCE: `section-drafter` still reads `{{steps.previous.output}}`. It is not created or moved by this change — its immediate predecessor is unchanged — but it is the next instance of the hazard above, so anyone inserting a step ahead of the drafting stage must convert it first.
+
+contents: skills 3 -> 4, prompts 5 -> 4, total unchanged at 13.
+
 ## v1.1.30
 GH#1058 — the pipeline could not run. Literature mapping now runs before thesis construction, as the documented stages always said it did.
 

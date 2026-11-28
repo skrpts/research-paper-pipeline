@@ -5,6 +5,8 @@ title: Research Paper Pipeline
 description: "End-to-end workflow for producing a polished academic research paper, from topic selection through to final submission-ready draft"
 tags: [Production, Tested, Academic, Research]
 connections:
+  - target: topic-refinement
+    type: uses
   - target: argument-construction
     type: uses
   - target: literature-integration
@@ -37,6 +39,7 @@ metadata:
   trigger: manual
 output_step: "academic-writing-style"
 composite_steps:
+  - "topic-refinement"
   - "literature-integration"
   - "argument-construction"
   - "academic-writing-style"
@@ -47,14 +50,26 @@ composite_steps:
   - "consistency-check"
   - "evidence-claim-check"
 execution:
+  - skill: "topic-refinement"
+    prompt: "topic-narrowing-prompt"
+    step_type: "generation"
+    output: { name: "research_question", type: "text" }
   - skill: "literature-integration"
     prompt: "literature-map-builder"
     step_type: "synthesis"
     output: { name: "literature_map", type: "text" }
+    bindings:
+      research_question:
+        from_step: "Topic Refinement"
+        field: output
   - skill: "argument-construction"
     step_type: "generation"
     prompt: "thesis-statement-crafter"
     output: { name: "thesis", type: "text" }
+    bindings:
+      research_question:
+        from_step: "Topic Refinement"
+        field: output
   - skill: "academic-writing-style"
     step_type: "content"
     prompt: "section-drafter"
@@ -146,15 +161,15 @@ The drafting stage works section by section through the paper. Each section is d
 
 **Error handling:** Each section draft is checked against the `academic-writing-standards` source for disciplinary conventions. If a section is under the expected word count or lacks sufficient citations, the drafter flags it for expansion.
 
-#### Stage 5: Polish and Review
-**Node:** `paper-polisher`
+#### Stage 5: Language Polish
+**Node:** `polish-language`
 **Depends on:** Stage 4 output (complete draft)
-**Skills used:** `academic-writing-style`
-**Output:** Submission-ready paper with revision notes
+**Skills used:** `language-polish`
+**Output:** A polished draft with consistent tone and register
 
-The final stage reviews the complete draft for clarity, argument coherence, citation accuracy, stylistic consistency, and adherence to the target style guide. It produces both a polished version and a set of revision notes explaining each change.
+The final stage polishes the complete draft for clarity, tone and register consistency across sections.
 
-**Error handling:** If the polisher identifies structural problems (e.g., an argument that contradicts the thesis, a missing section, or a citation that does not appear in the reference list), it escalates these as critical issues requiring the student's attention before submission.
+**What this stage does not do:** it does not verify citation accuracy or assess whether the argument coheres with the thesis. Those are the student's responsibility at this version, and a reviewer stage that performs them is open work rather than something the pipeline currently provides.
 
 ### Parallel Execution Notes
 Stages 1-3 are strictly sequential — each depends on the previous output. Stage 4 sections can be drafted in parallel once the thesis and argument structure are established. Stage 5 must wait for all sections to be complete.
@@ -164,7 +179,7 @@ Stages 1-3 are strictly sequential — each depends on the previous output. Stag
 - After Stage 2: Literature map must contain a minimum of eight sources
 - After Stage 3: Thesis must pass all five strength-test criteria
 - After Stage 4: Each section must meet minimum word count and citation density
-- After Stage 5: Final paper must pass the holistic quality checklist
+- After Stage 5: Final paper must read consistently in tone and register across all sections
 
 ## Inputs
 

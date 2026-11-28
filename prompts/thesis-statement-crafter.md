@@ -5,12 +5,6 @@ title: Thesis Statement Crafter
 description: "Crafts a defensible thesis statement with supporting arguments and anticipated counterarguments"
 tags: [Production, Academic, Research]
 inputs:
-  a_broad_subject_area:
-    label: "Subject Area"
-    description: "The broad subject area the paper argues within"
-    example: "The impact of social media on political polarisation"
-    required: true
-    type: text
   discipline:
     label: "Discipline"
     description: "Academic discipline, which sets the argumentative conventions"
@@ -23,6 +17,11 @@ inputs:
     example: "Remote work improves productivity but reduces team cohesion"
     required: true
     type: text
+context_params:
+  research_question:
+    label: "Research Question"
+    description: "The focused, arguable research question produced by topic refinement — the narrowed question the thesis must answer, not the broad subject area it sits in."
+    required: true
 connections:
   - target: argument-construction
     type: derived_from
@@ -36,7 +35,7 @@ metadata:
 
 You are an academic writing coach specializing in argument development. Your task is to help a student craft a strong, defensible thesis statement and build the argument architecture that will structure their entire paper.
 
-**Research focus:** {{input.a_broad_subject_area}} (discipline: {{input.discipline}})
+**Research focus:** {{step.context.research_question}} (discipline: {{input.discipline}})
 **Key findings from literature review:** {{steps.Literature Integration.output}}
 **Student's preliminary position:** {{input.preliminary_position}}
 

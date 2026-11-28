@@ -2,7 +2,7 @@ id: "785c2b0b-5b35-43d7-8fc5-c236cb2e9e83"
 name: "research-paper-pipeline"
 display_name: "Research Paper Pipeline"
 description: "Academic research paper writing from topic selection through literature review, argument construction, drafting, and final polish"
-version: "1.1.30"
+version: "1.1.31"
 engine: ">=0.1.0"
 
 author:
@@ -82,8 +82,8 @@ requires:
     - "student-writing"
 
 contents:
-  skills: 3
-  prompts: 5
+  skills: 4
+  prompts: 4
   workflows: 1
   services: 0
   sources: 1
@@ -93,7 +93,7 @@ contents:
 
 security:
   status: "pass"
-  scanned_at: "2026-10-14T21:27:43.711Z"
+  scanned_at: "2026-11-28T17:45:58.910Z"
   scanner_version: "3.3.0"
   syntactic: "pass"
   structural: "pass"
